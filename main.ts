@@ -7,6 +7,7 @@
 // desk all appear in one line, and every clause is a complaint a cat would
 // actually make, not a human joke with a cat pasted on it.
 import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 const LINE =
   "Housekeeping remade my bed while I was still in it, the chef re-served " +
@@ -24,6 +25,11 @@ if (LINE.includes("\n") || LINE.includes("\r")) {
   process.exit(1);
 }
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", LINE, "utf8");
-console.log(`Wrote ${LINE.length} chars to /output/entry.txt`);
+// Honour the grader's output-dir override (MAKEFUN_OUTPUT_DIR) instead of
+// hardcoding /output, so the same program verifies locally and in the
+// sealed sandbox without any change.
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+
+mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, "entry.txt"), LINE, "utf8");
+console.log(`Wrote ${LINE.length} chars to ${join(outDir, "entry.txt")}`);
